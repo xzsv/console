@@ -60,7 +60,12 @@ form asks for its own:
 
 ```svelte
 <script lang='ts'>
-	import { Field, TextField, provideIssues, publishSubmitted } from '@xzsv/console'
+	import {
+		Field,
+		provideIssues,
+		publishSubmitted,
+		TextField,
+	} from '@xzsv/console'
 	import type { Issue } from '@xzsv/console'
 
 	let { save } = $props()
@@ -70,7 +75,14 @@ form asks for its own:
 	let title = $state('')
 </script>
 
-<TextField id='title' label='Title' name={['texts', 'en', 'title']} bind:value={title} optional hint='A few words' />
+<TextField
+	id='title'
+	label='Title'
+	name={['texts', 'en', 'title']}
+	bind:value={title}
+	optional
+	hint='A few words'
+/>
 ```
 
 - A field is quiet until its control is left once, or a save is refused;
@@ -98,17 +110,23 @@ Four questions with consequences, asked over a `Confirm` from
 every sentence is read from the app's text table at ask time:
 
 ```ts
-import { askDelete, askLeave, askConflict, askForce, type Ask } from '@xzsv/console'
+import {
+	type Ask,
+	askConflict,
+	askDelete,
+	askForce,
+	askLeave,
+} from '@xzsv/console'
 
 if (await askDelete(ask, 'Fox')) await removeFox()
 ```
 
-| Question                | Resolves                                              |
-| ----------------------- | ----------------------------------------------------- |
-| `askDelete(ask, name)`  | `true` on Delete, `undefined` otherwise               |
-| `askLeave(ask, name)`   | `true` on Leave, `undefined` otherwise                |
+| Question                       | Resolves                                                 |
+| ------------------------------ | -------------------------------------------------------- |
+| `askDelete(ask, name)`         | `true` on Delete, `undefined` otherwise                  |
+| `askLeave(ask, name)`          | `true` on Leave, `undefined` otherwise                   |
 | `askConflict(ask, name, time)` | `'reload'`, `'over'`, or `undefined` if already resolved |
-| `askForce(ask, count)`  | `true` on force, `false` otherwise                    |
+| `askForce(ask, count)`         | `true` on force, `false` otherwise                       |
 
 `askConflict` cannot be waved away (`closedby: 'none'`): a collided save
 must be resolved. The keys an app needs are `dialog.delete.*`,
@@ -186,3 +204,14 @@ bun run test
 `bun run test` also proves the `.d.ts` files: it type-checks a scratch app
 with svelte-check-native, where a right page passes clean, a wrong page
 fails on each wrong call, and the generic select pins its type per call.
+
+## What a real browser showed
+
+pi27 and ap27 ride on this kit since 4 December 2026. Their consoles were
+walked in a real browser before and after the flip, on two lanes built from
+the two commits: 27 pages and states of pi27, the same word for word and the
+same pixels outside ids, times and the build's name; eleven pages of ap27,
+with a refused save and its question. What `bun test` cannot see is the read
+direction of a select (happy-dom matches `:checked` on inputs only); a
+browser saw it on both apps, for a string, for None and for a number. The
+record is in `changelog/2026.md`.
