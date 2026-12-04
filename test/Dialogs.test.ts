@@ -6,7 +6,8 @@ import { askDelete } from '../src/index.ts'
 import DialogsHarness from './DialogsHarness.svelte'
 import { element, elements, type Mounted, mountHarness } from './harness.svelte.ts'
 
-// The console's one dialog on an element tree (happy-dom): what it shows for a waiting question,
+// The console's one dialog, the suite's `@xzsv/dialog` in the console's clothes, on an element tree
+// (happy-dom): what it shows for a waiting question,
 // what it does to the page while it is open, and how each way out answers. happy-dom opens and
 // closes a <dialog> but does no light dismiss of its own: each test says what the browser would
 // do on Escape.
@@ -59,12 +60,21 @@ describe('the dialog', () => {
 		dialogs.ask(question)
 		flushSync()
 		expect(dialog().open).toBe(true)
-		expect(dialog().getAttribute('aria-labelledby')).toBe('question')
+		expect(dialog().getAttribute('aria-labelledby')).toBe('xz-question')
 		expect(dialog().getAttribute('closedby')).toBe('any')
-		expect(element(dialog(), 'h2#question').textContent).toBe('Delete Fox?')
-		expect(element(dialog(), '.body').textContent).toBe('This cannot be undone.')
+		expect(element(dialog(), 'h1#xz-question.xz-dialog-title').textContent).toBe('Delete Fox?')
+		expect(element(dialog(), '.xz-dialog-body').textContent).toBe('This cannot be undone.')
 		expect(labels()).toEqual(['Cancel', 'Delete'])
 		expect(classes()).toEqual([['button', 'quiet', 'md'], ['button', 'danger', 'md']])
+		dialogs.dismiss()
+	})
+
+	test('is the suite’s dialog wearing the console’s class, and nothing of its own', () => {
+		const { dialogs, dialog } = setup()
+		dialogs.ask(question)
+		flushSync()
+		const names = dialog().className.trim().split(/\s+/).filter((name) => !name.startsWith('svelte-'))
+		expect(names).toEqual(['xz-dialog', 'console-dialog'])
 		dialogs.dismiss()
 	})
 
@@ -72,7 +82,7 @@ describe('the dialog', () => {
 		const { dialogs, dialog, labels } = setup()
 		dialogs.ask({ title: 'Overwrite it?', options: [{ value: true, label: 'Overwrite', danger: true }] })
 		flushSync()
-		expect(dialog().querySelector('.body')).toBeNull()
+		expect(dialog().querySelector('.xz-dialog-body')).toBeNull()
 		expect(labels()).toEqual(['Overwrite'])
 		dialogs.choose(0)
 	})
@@ -143,7 +153,7 @@ describe('the dialog', () => {
 		const { dialogs, dialog, labels } = setup()
 		const answer = askDelete({ dialogs, t: (key) => key.replaceAll('.', ' ') }, 'Fox')
 		flushSync()
-		expect(element(dialog(), 'h2#question').textContent).toBe('dialog delete title')
+		expect(element(dialog(), 'h1#xz-question').textContent).toBe('dialog delete title')
 		expect(labels()).toEqual(['common cancel', 'common delete'])
 		dialogs.choose(0)
 		expect(await answer).toBe(true)

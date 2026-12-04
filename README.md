@@ -136,8 +136,10 @@ refused save afterwards (a toast) stays the app's own.
 
 ## The one dialog
 
-`Dialogs` renders whichever question waits, over the app's own `Confirm`
-and `Toaster`:
+`Dialogs` is the suite's dialog (`@xzsv/dialog`) in the console's clothes:
+its buttons are this kit's `Button`, and its tokens name the console's
+properties. It renders whichever question waits, over the app's own
+`Confirm` and `Toaster`:
 
 ```svelte
 <Dialogs {dialogs} {toaster} />
@@ -145,7 +147,9 @@ and `Toaster`:
 
 While a question is open the page is held (`toaster.hold()`), so toasts
 that arrive behind a question wait their turn. The first button (the
-reversible one) receives focus.
+reversible one) receives focus. What the dialog does on Escape, where its
+focus goes and how it is announced is the package's, with the package's
+tests.
 
 ## Notice, Skeleton, Button
 
@@ -160,10 +164,16 @@ beside its own.
 ## Styling contract
 
 Every component carries scoped styles with plain class names (`button`,
-`field`, `control`, `chip`, `notice`, `skeleton`, `dialog`) and theme
+`field`, `control`, `chip`, `notice`, `skeleton`) and theme
 through the app's custom properties — the console stylesheet of the app
 defines them (`--font-display`, `--ink-dim`, the accent and danger pairs).
 The kit brings no stylesheet of its own and no reset.
+
+`Dialogs` is the exception, and has no markup of its own: its
+`console-dialog` class sits on the suite's dialog and names that dialog's
+tokens (`--xz-dialog-line`, `-radius`, `-surface`, `-ink`, `-shadow`,
+`-title-font`, `-body-ink`) with the app's properties. The padding, the
+sizes and the backdrop are the dialog's own.
 
 ## What the browser needs
 
