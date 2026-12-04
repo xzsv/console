@@ -1,0 +1,180 @@
+# @xzsv/console
+
+The console kit of the suite: the pieces every console shares, moved out of
+the app that grew them first. Nine components (Button, Field with its
+TextField, NumberField and SelectField, Filter, Dialogs, Notice, Skeleton),
+the two contexts of a form (its reasons and its refusal), the four questions
+a console asks, and the three words the kit itself shows.
+
+The boundary this package defends: **the kit owns structure and timing, the
+app owns words and data.** A field does not know what "optional" says; the
+toaster hold while a question waits is wiring, not words. Whatever the kit
+renders in human language arrives through one context the app provides.
+
+## Use it
+
+```bash
+bun add @xzsv/console
+```
+
+Consuming the package through a `file:` link or a workspace? Keep one
+instance of Svelte: add `'svelte'` and `'@xzsv/console'` to
+`resolve.dedupe` in the Vite config, the way the other `@xzsv` packages
+ask for.
+
+Above any page that renders a field, a select or a skeleton, give the kit
+its words once:
+
+```svelte
+<script lang='ts'>
+	import { provideWords } from '@xzsv/console'
+
+	provideWords({
+		optional: () => text.t('common.optional'),
+		none: () => text.t('common.none'),
+		loading: () => text.t('common.loading'),
+	})
+</script>
+```
+
+Each is read when the word is shown, so the page follows the app's language
+as that changes. A page that shows one of the three words with no provider
+above it throws instead of rendering English by accident:
+
+```
+console words are missing: provideWords() them above this page
+```
+
+## A form and its reasons
+
+A form shares the reasons a save was refused once, and every field of the
+form asks for its own:
+
+```svelte
+<script lang='ts'>
+	import { Field, TextField, provideIssues, publishSubmitted } from '@xzsv/console'
+	import type { Issue } from '@xzsv/console'
+
+	let { save } = $props()
+	provideIssues(() => save.issues)
+	publishSubmitted(() => save.refused)
+
+	let title = $state('')
+</script>
+
+<TextField id='title' label='Title' name={['texts', 'en', 'title']} bind:value={title} optional hint='A few words' />
+```
+
+- A field is quiet until its control is left once, or a save is refused;
+  then it names its reasons in a list tied to the control with
+  `aria-describedby` and `aria-invalid`.
+- `name` is the field's path, the same words the daemon writes (`path.map(String)`):
+  a field claims the reasons whose path is its name, one word at a time,
+  whether either side wrote a place as text.
+- A field with an `issues` prop shows those instead of the form's.
+- The engine behind `Field` (`@xzsv/field`) stays in charge of when a field
+  speaks; this kit decides what a field of a console looks like. Bring your
+  own control through the `children` snippet, which receives the `hand`:
+  `{ invalid, describedBy, touch() }`.
+
+`TextField`, `NumberField` and `SelectField` are the ready-made controls.
+The select takes `choices` and an optional `none` value rendered as the
+first option, in the app's word; its type is pinned by its choices, so a
+`number` cannot be bound to a select of words. `Filter` is a labelled group
+of chips that say whether they are pressed, with counts beside their labels.
+
+## The questions
+
+Four questions with consequences, asked over a `Confirm` from
+`@xzsv/dialog`. An `Ask` is `{ dialogs, t }` — the kit carries no words, so
+every sentence is read from the app's text table at ask time:
+
+```ts
+import { askDelete, askLeave, askConflict, askForce, type Ask } from '@xzsv/console'
+
+if (await askDelete(ask, 'Fox')) await removeFox()
+```
+
+| Question                | Resolves                                              |
+| ----------------------- | ----------------------------------------------------- |
+| `askDelete(ask, name)`  | `true` on Delete, `undefined` otherwise               |
+| `askLeave(ask, name)`   | `true` on Leave, `undefined` otherwise                |
+| `askConflict(ask, name, time)` | `'reload'`, `'over'`, or `undefined` if already resolved |
+| `askForce(ask, count)`  | `true` on force, `false` otherwise                    |
+
+`askConflict` cannot be waved away (`closedby: 'none'`): a collided save
+must be resolved. The keys an app needs are `dialog.delete.*`,
+`dialog.leave.*`, `dialog.conflict.*`, `dialog.force.*` and
+`common.delete`, `common.cancel`, `common.keep`; what to say about a
+refused save afterwards (a toast) stays the app's own.
+
+## The one dialog
+
+`Dialogs` renders whichever question waits, over the app's own `Confirm`
+and `Toaster`:
+
+```svelte
+<Dialogs {dialogs} {toaster} />
+```
+
+While a question is open the page is held (`toaster.hold()`), so toasts
+that arrive behind a question wait their turn. The first button (the
+reversible one) receives focus.
+
+## Notice, Skeleton, Button
+
+`Notice` says why there is nothing here and offers a way out; it claims to
+be a status (`role='status'`) only when the tone is danger. `Skeleton`
+says it is busy in the app's word and draws bars in three shapes (`rows`,
+`form`, `table`), honouring `prefers-reduced-motion`. `Button` is quiet
+and medium unless told otherwise (`variant`: primary, quiet, danger;
+`size`: sm, md), defaults to `type='button'`, and takes the app's class
+beside its own.
+
+## Styling contract
+
+Every component carries scoped styles with plain class names (`button`,
+`field`, `control`, `chip`, `notice`, `skeleton`, `dialog`) and theme
+through the app's custom properties — the console stylesheet of the app
+defines them (`--font-display`, `--ink-dim`, the accent and danger pairs).
+The kit brings no stylesheet of its own and no reset.
+
+## What the browser needs
+
+A modal `<dialog>` for the questions, focus for the dialog's first button,
+and `prefers-reduced-motion` for the skeleton and the dialog. Everything
+else is plain HTML the browser has had for years: labels tied to controls,
+`aria-pressed` chips, lists of reasons.
+
+## Out of scope
+
+The app's own words and texts (the kit holds three, given through a
+context), toasts (`@xzsv/notify`) and their failure wording, the dialog
+engine (`@xzsv/dialog`), the field engine (`@xzsv/field`), layout and
+tables, and anything that knows which console it is in.
+
+## Source-shipping
+
+The package is its source: `exports` points at `src/index.ts`, and the
+app's bundler compiles it (`.svelte` files and runes included). Svelte
+5.29 or newer is needed; the words context is `setContext`/`getContext`
+under a symbol, not `createContext` (which asks for 5.40).
+
+The sources import with the `.ts` extension, as every package of the
+suite: an app that type-checks sets `allowImportingTsExtensions` (with
+`noEmit`) and builds with something that honours it (Vite or Bun). Each
+component's props are known to that checker through its `X.svelte.d.ts`,
+which reads them from `src/props.ts`; `SelectField` declares a generic
+component, the one shape the checker keeps precise per call.
+
+## Develop
+
+```bash
+bun install
+bun run check
+bun run test
+```
+
+`bun run test` also proves the `.d.ts` files: it type-checks a scratch app
+with svelte-check-native, where a right page passes clean, a wrong page
+fails on each wrong call, and the generic select pins its type per call.

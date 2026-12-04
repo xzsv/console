@@ -1,0 +1,31 @@
+{
+	"name": "@xzsv/console",
+	"version": "0.1.0",
+	"description": "The console kit for Svelte 5 apps: button, fields that say what is wrong with them, filter chips, questions and the dialog that asks them, notice and skeleton",
+	"author": "Umar Alfarouk",
+	"license": "MIT",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"files": [
+		"src"
+	],
+	"scripts": {
+		"test": "bun test --conditions browser",
+		"check": "tsc --noEmit && svelte-check-native --tsconfig ./tsconfig.json"
+	},
+	"dependencies": {
+		"@xzsv/dialog": "file:../dialog",
+		"@xzsv/notify": "file:../notify"
+	},
+	"peerDependencies": {
+		"svelte": "^5.29.0"
+	},
+	"devDependencies": {
+		"@happy-dom/global-registrator": "^21.0.4",
+		"happy-dom": "^21.0.4",
+		"svelte": "^5.59.1",
+		"svelte-check-native": "^1.12.1",
+		"typescript": "^7.0.2"
+	}
+}
