@@ -22,6 +22,14 @@ instance of Svelte: add `'svelte'` and `'@xzsv/console'` to
 `resolve.dedupe` in the Vite config, the way the other `@xzsv` packages
 ask for.
 
+The barrel names every component, so importing it compiles them all and
+starts Svelte's client runtime. A plain module of the app, one that runs
+where no DOM exists (a rune module under `bun test`, a worker), imports
+the logic alone through a subpath instead: `@xzsv/console/questions`,
+`@xzsv/console/words`, `@xzsv/console/issues`, `@xzsv/console/submit`,
+`@xzsv/console/choice`. None of these touches a component. UI files keep
+the barrel.
+
 Above any page that renders a field, a select or a skeleton, give the kit
 its words once:
 

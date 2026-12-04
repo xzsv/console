@@ -1,11 +1,15 @@
 {
 	"name": "@xzsv/console",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "The console kit for Svelte 5 apps: button, fields that say what is wrong with them, filter chips, questions and the dialog that asks them, notice and skeleton",
 	"author": "Umar Alfarouk",
 	"license": "MIT",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./words": "./src/words.svelte.ts",
+		"./issues": "./src/issues.svelte.ts",
+		"./submit": "./src/submit.svelte.ts",
+		"./*": "./src/*.ts"
 	},
 	"files": [
 		"src"
