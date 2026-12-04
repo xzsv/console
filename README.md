@@ -225,3 +225,13 @@ with a refused save and its question. What `bun test` cannot see is the read
 direction of a select (happy-dom matches `:checked` on inputs only); a
 browser saw it on both apps, for a string, for None and for a number. The
 record is in `changelog/2026.md`.
+
+On 5 December 2026 the console's dialog became `@xzsv/dialog`'s `Dialog` in
+the console's tokens. The same walk, on two lanes of one pi27 commit (the
+suite as it was, and as it is), showed the 27 pages the same word for word
+once the dialog's own hooks are mapped, and the same pixels outside the texts
+that differ by design; the open question is the same to the pixel. The
+dialog's own look, for a page that names no token of the console, was put on
+a page of its own with its old styles and with its new ones: no pixel differs
+by three levels, and only the edges of the body's words differ by one or two
+(its dimming is a colour now, not an opacity).
