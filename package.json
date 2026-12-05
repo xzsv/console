@@ -7,8 +7,6 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./words": "./src/words.svelte.ts",
-		"./issues": "./src/issues.svelte.ts",
-		"./submit": "./src/submit.svelte.ts",
 		"./*": "./src/*.ts"
 	},
 	"files": [
@@ -20,6 +18,7 @@
 	},
 	"dependencies": {
 		"@xzsv/dialog": "file:../dialog",
+		"@xzsv/field": "file:../field",
 		"@xzsv/notify": "file:../notify"
 	},
 	"peerDependencies": {

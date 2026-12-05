@@ -6,6 +6,7 @@
       "name": "@xzsv/console",
       "dependencies": {
         "@xzsv/dialog": "file:../dialog",
+        "@xzsv/field": "file:../field",
         "@xzsv/notify": "file:../notify",
       },
       "devDependencies": {
@@ -84,6 +85,8 @@
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
     "@xzsv/dialog": ["@xzsv/dialog@file:../dialog", { "devDependencies": { "@happy-dom/global-registrator": "^21.0.4", "happy-dom": "^21.0.4", "svelte": "^5.59.1", "svelte-check-native": "^1.12.1", "typescript": "^7.0.2" }, "peerDependencies": { "svelte": "^5.29.0" } }],
+
+    "@xzsv/field": ["@xzsv/field@file:../field", { "devDependencies": { "@happy-dom/global-registrator": "^21.0.4", "happy-dom": "^21.0.4", "svelte": "^5.59.1", "svelte-check-native": "^1.12.1", "typescript": "^7.0.2" }, "peerDependencies": { "svelte": "^5.29.0" } }],
 
     "@xzsv/notify": ["@xzsv/notify@file:../notify", { "devDependencies": { "@happy-dom/global-registrator": "^21.0.4", "happy-dom": "^21.0.4", "svelte": "^5.59.1", "svelte-check-native": "^1.12.1", "typescript": "^7.0.2" }, "peerDependencies": { "svelte": "^5.29.0" } }],
 

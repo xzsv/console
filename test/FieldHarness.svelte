@@ -1,20 +1,23 @@
 <script lang='ts'>
-	// Three fields over one form: the shared list of reasons comes from the context, a refused save
-	// is published the same way, and one field brings its own list. The form's side is local state,
-	// so a test drives it through `share()` and `refuse()`.
+	// Seven fields over one form the page keeps by hand (`provideForm` from the kit's barrel): the
+	// form stands refused or not, it counts its refusals (unless `counting` says it does not), and
+	// its reasons may change while the person types (a live check's). One field brings its own list
+	// (`own`), one belongs to a row of a list, which `move` shifts while the field lives, and one
+	// arrives late (`arrive`), under whatever stands then. The form's side is local state, so a
+	// test drives it through the exported functions.
 	import {
 		NumberField,
-		provideIssues,
+		provideForm,
 		provideWords,
-		publishSubmitted,
 		SelectField,
 		TextField,
 	} from '../src/index.ts'
 	import type { Choice, Issue, Words } from '../src/index.ts'
 
-	let { words, own = undefined }: {
+	let { words, own = undefined, counting = true }: {
 		words: Words
 		own?: readonly Issue[] | undefined
+		counting?: boolean | undefined
 	} = $props()
 
 	// svelte-ignore state_referenced_locally -- the words object never changes identity
@@ -22,10 +25,21 @@
 
 	let reasons = $state<readonly Issue[]>([])
 	let refused = $state(false)
-	provideIssues(() => reasons)
-	publishSubmitted(() => refused)
+	let refusals = $state(0)
+	provideForm({
+		get issues() {
+			return reasons
+		},
+		get submitted() {
+			return refused
+		},
+		get refusals() {
+			return counting ? refusals : undefined
+		},
+	})
 
 	let title = $state('')
+	let note = $state('')
 	let position = $state<number | undefined>(undefined)
 	let kind = $state<string | null>('fox')
 	const kinds: Choice<string>[] = [
@@ -33,20 +47,54 @@
 		{ value: 'owl', label: 'Owl' },
 	]
 
+	/** The row of a list moved to another place: the field follows its name and its id. */
+	let place = $state(0)
+	const lineName = $derived(['lines', place, 'text'])
+
 	export function share(next: readonly Issue[]): void {
 		reasons = next
 	}
 
-	export function refuse(next: boolean): void {
-		refused = next
+	/** A save the daemon refused: the form stands refused, and counts it. */
+	export function refuse(next: readonly Issue[]): void {
+		reasons = [...next]
+		refused = true
+		refusals++
+	}
+
+	/** The reasons changed with no save: what a live check found while the person typed. */
+	export function stir(next: readonly Issue[]): void {
+		reasons = [...next]
+	}
+
+	/** A save that landed: the form no longer stands refused. */
+	export function concede(): void {
+		reasons = []
+		refused = false
+	}
+
+	export function move(to: number): void {
+		place = to
+	}
+
+	let late = $state(false)
+
+	/** Mounts a last field, under whatever stands now. */
+	export function arrive(): void {
+		late = true
+	}
+
+	export function setKind(next: string | null): void {
+		kind = next
 	}
 
 	export function values(): {
 		title: string
+		note: string
 		position: number | undefined
 		kind: string | null
 	} {
-		return { title, position, kind }
+		return { title, note, position, kind }
 	}
 </script>
 
@@ -78,9 +126,16 @@
 	bind:value={position}
 />
 <TextField
-	id='line'
+	id='note'
+	label='Note'
+	name={['note']}
+	bind:value={note}
+	multiline
+/>
+<TextField
+	id={`line-${place}`}
 	label='Line'
-	name={['lines', 0, 'text']}
+	name={lineName}
 	bind:value={title}
 />
 <SelectField
@@ -91,3 +146,12 @@
 	none={null}
 	bind:value={kind}
 />
+{#if late}
+	<TextField
+		id='late'
+		label='Late'
+		name={['late']}
+		bind:value={note}
+	/>
+{/if}
+<button id='away'>away</button>

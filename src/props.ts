@@ -1,20 +1,11 @@
 // The props of every component, written once: a component takes its type from here, and its
 // `.d.ts` hands the same type to an app, which never reads the `.svelte` source.
 import type { Confirm } from '@xzsv/dialog'
+import type { FieldState, Issue } from '@xzsv/field'
 import type { Toaster } from '@xzsv/notify'
 import type { Snippet } from 'svelte'
 import type { HTMLButtonAttributes } from 'svelte/elements'
 import type { Choice } from './choice.ts'
-import type { Issue } from './issues.svelte.ts'
-
-/** What a field hands the control under it. */
-export type Hand = {
-	readonly invalid: boolean
-	/** The `aria-describedby` of the control: its hint, then its reasons while they show. */
-	readonly describedBy: string | undefined
-	/** Says the control was left, which is when a field may first say what is wrong with it. */
-	touch(): void
-}
 
 export type ButtonProps = {
 	variant?: 'primary' | 'quiet' | 'danger' | undefined
@@ -27,11 +18,15 @@ export type FieldProps = {
 	label: string
 	/** The path the daemon names this field by, such as `['texts', 'en', 'title']`. */
 	name: readonly (string | number)[]
-	/** Left out, the form's shared list is read (see `provideIssues`). */
+	/**
+	 * This field's reasons. Left out, they are read from the form (`provideForm`): a reason is the
+	 * field's when its path is the field's whole `name`.
+	 */
 	issues?: readonly Issue[] | undefined
 	hint?: string | undefined
 	optional?: boolean | undefined
-	children: Snippet<[Hand]>
+	/** The control. It gets the field: `fieldControl(field)` keeps the control in step with it. */
+	children: Snippet<[FieldState]>
 }
 
 export type TextFieldProps = {

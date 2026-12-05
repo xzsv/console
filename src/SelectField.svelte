@@ -1,5 +1,6 @@
 <script lang='ts' generics='T extends string | number | null'>
 	// One choice out of a few. The arrow is drawn in CSS so the control needs no image.
+	import { fieldControl } from '@xzsv/field'
 	import Field from './Field.svelte'
 	import type { SelectFieldProps } from './props.ts'
 	import { useWords } from './words.svelte.ts'
@@ -20,16 +21,9 @@
 </script>
 
 <Field {id} {label} {name} {issues} {hint} {optional}>
-	{#snippet children({ invalid, describedBy, touch })}
+	{#snippet children(field)}
 		<div class='select'>
-			<select
-				{id}
-				class='control'
-				bind:value
-				aria-invalid={invalid}
-				aria-describedby={describedBy}
-				onblur={touch}
-			>
+			<select {id} class='control' bind:value {@attach fieldControl(field)}>
 				{#if none !== undefined}
 					<option value={none}>{words.none()}</option>
 				{/if}

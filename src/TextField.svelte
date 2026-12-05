@@ -1,5 +1,6 @@
 <script lang='ts'>
 	// One line of text, or a paragraph that grows with what is typed. `mono` is for ids and code.
+	import { fieldControl } from '@xzsv/field'
 	import Field from './Field.svelte'
 	import type { TextFieldProps } from './props.ts'
 
@@ -21,7 +22,7 @@
 </script>
 
 <Field {id} {label} {name} {issues} {hint} {optional}>
-	{#snippet children({ invalid, describedBy, touch })}
+	{#snippet children(field)}
 		{#if multiline}
 			<textarea
 				{id}
@@ -33,9 +34,7 @@
 				maxlength={maxLength}
 				{spellcheck}
 				rows='3'
-				aria-invalid={invalid}
-				aria-describedby={describedBy}
-				onblur={touch}
+				{@attach fieldControl(field)}
 			></textarea>
 		{:else}
 			<input
@@ -48,9 +47,7 @@
 				{lang}
 				maxlength={maxLength}
 				{spellcheck}
-				aria-invalid={invalid}
-				aria-describedby={describedBy}
-				onblur={touch}
+				{@attach fieldControl(field)}
 			/>
 		{/if}
 	{/snippet}

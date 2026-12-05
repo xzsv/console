@@ -1,5 +1,6 @@
 <script lang='ts'>
 	// A whole number from one upwards: the position of a row among its siblings.
+	import { fieldControl } from '@xzsv/field'
 	import Field from './Field.svelte'
 	import type { NumberFieldProps } from './props.ts'
 
@@ -15,7 +16,7 @@
 </script>
 
 <Field {id} {label} {name} {issues} {hint}>
-	{#snippet children({ invalid, describedBy, touch })}
+	{#snippet children(field)}
 		<input
 			{id}
 			class='control number'
@@ -24,9 +25,7 @@
 			step='1'
 			value={shown}
 			oninput={set}
-			aria-invalid={invalid}
-			aria-describedby={describedBy}
-			onblur={touch}
+			{@attach fieldControl(field)}
 		/>
 	{/snippet}
 </Field>
