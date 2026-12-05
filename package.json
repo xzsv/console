@@ -1,6 +1,6 @@
 {
 	"name": "@xzsv/console",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "The console kit for Svelte 5 apps: button, fields that say what is wrong with them, filter chips, questions and the dialog that asks them, notice and skeleton",
 	"author": "Umar Alfarouk",
 	"license": "MIT",
