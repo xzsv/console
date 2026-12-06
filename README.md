@@ -163,11 +163,14 @@ beside its own.
 
 ## Styling contract
 
-Every component carries scoped styles with plain class names (`button`,
-`field`, `control`, `chip`, `notice`, `skeleton`) and theme
-through the app's custom properties — the console stylesheet of the app
-defines them (`--font-display`, `--ink-dim`, the accent and danger pairs).
-The kit brings no stylesheet of its own and no reset.
+The kit's components carry scoped styles with plain class names (`field`,
+`chip`, `notice`, `skeleton`) and theme through the app's custom
+properties — the console stylesheet of the app defines them
+(`--font-display`, `--ink-dim`, the accent and danger pairs). The look of
+the classes the kit only names on its elements — `button`, `control`,
+`visually-hidden` — ships with the kit as `@xzsv/console/console.css`;
+import it once, beside the app's own styles, and the app's own markup may
+wear the same classes. The kit brings no reset.
 
 `Dialogs` is the exception, and has no markup of its own: its
 `console-dialog` class sits on the suite's dialog and names that dialog's

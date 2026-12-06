@@ -6,6 +6,7 @@
 	"license": "MIT",
 	"exports": {
 		".": "./src/index.ts",
+		"./console.css": "./src/console.css",
 		"./words": "./src/words.svelte.ts",
 		"./*": "./src/*.ts"
 	},

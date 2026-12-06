@@ -1,0 +1,127 @@
+/*
+	The kit's classes with their look: the controls (the text, number and select fields, and any
+	input an app points them at), the buttons (the kit's Button wears them, and any link that acts
+	as one), and the words meant only for a screen reader. They read the app's custom properties,
+	so a page that defines them wears this look with no further CSS. Import it once, beside the
+	app's own styles:
+	
+	    import '@xzsv/console/console.css'
+*/
+
+/* Inputs, textareas and selects share one look; a field wraps each with its label. */
+.control {
+	width: 100%;
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: var(--raised);
+	color: var(--ink);
+	font: inherit;
+	transition: border-color 120ms, background-color 120ms;
+}
+textarea.control {
+	height: auto;
+	min-height: 5.5em;
+	padding: 8px 12px;
+	line-height: 1.6;
+	field-sizing: content;
+	resize: vertical;
+}
+.control:hover {
+	border-color: var(--ink-muted);
+}
+.control:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+.control[aria-invalid="true"] {
+	border-color: var(--danger);
+}
+.control::placeholder {
+	color: var(--ink-muted);
+}
+.control.mono {
+	font-family: var(--font-mono);
+	font-size: 0.93em;
+}
+.control.number {
+	font-variant-numeric: tabular-nums;
+}
+select.control option {
+	background: var(--surface);
+	color: var(--ink);
+}
+
+/* For words that only a screen reader should meet. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Buttons, and links that act as one: <Button variant='quiet' size='sm'> or <Link class='button quiet md'>. */
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid transparent;
+	border-radius: var(--r-sm);
+	font: inherit;
+	font-weight: 500;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+.button:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+.button.quiet {
+	border-color: var(--line);
+	color: var(--ink-dim);
+}
+.button.quiet:hover:not(:disabled) {
+	background: var(--raised);
+	color: var(--ink);
+}
+.button.primary {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.button.primary:hover:not(:disabled) {
+	background: var(--accent-hover);
+}
+.button.danger {
+	border-color: color-mix(in oklab, var(--danger) 45%, transparent);
+	color: var(--danger);
+}
+.button.danger:hover:not(:disabled) {
+	background: color-mix(in oklab, var(--danger) 14%, transparent);
+}
+.button.sm {
+	height: 28px;
+	padding: 0 8px;
+	font-size: 0.93em;
+}
+@media (prefers-reduced-motion: reduce) {
+	.button {
+		transition: none;
+	}
+}
