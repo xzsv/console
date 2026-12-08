@@ -1,12 +1,18 @@
 {
 	"name": "@xzsv/console",
 	"version": "0.4.0",
-	"description": "The console kit for Svelte 5 apps: button, fields that say what is wrong with them, filter chips, questions and the dialog that asks them, notice and skeleton",
+	"description": "The console kit for Svelte 5 apps: button, fields that say what is wrong with them, filter chips, questions and the dialog that asks them, notice and skeleton, and the word-free engine behind a console's pages",
 	"author": "Umar Alfarouk",
 	"license": "MIT",
 	"exports": {
 		".": "./src/index.ts",
 		"./console.css": "./src/console.css",
+		"./editor": "./src/editor.svelte.ts",
+		"./leaving": "./src/leaving.svelte.ts",
+		"./loader": "./src/loader.svelte.ts",
+		"./session": "./src/session.svelte.ts",
+		"./text": "./src/text.svelte.ts",
+		"./ui": "./src/ui.svelte.ts",
 		"./words": "./src/words.svelte.ts",
 		"./*": "./src/*.ts"
 	},
@@ -20,6 +26,7 @@
 	"dependencies": {
 		"@xzsv/dialog": "file:../dialog",
 		"@xzsv/field": "file:../field",
+		"@xzsv/i18n": "file:../i18n",
 		"@xzsv/notify": "file:../notify"
 	},
 	"peerDependencies": {

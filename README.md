@@ -3,8 +3,9 @@
 The console kit of the suite: the pieces every console shares, moved out of
 the app that grew them first. Nine components (Button, Field with its
 TextField, NumberField and SelectField, Filter, Dialogs, Notice, Skeleton),
-the two contexts of a form (its reasons and its refusal), the four questions
-a console asks, and the three words the kit itself shows.
+the four questions a console asks, the three words the kit itself shows, and
+the engine behind the pages (the calls, the session, the texts, the editor),
+which holds no word of the app.
 
 The boundary this package defends: **the kit owns structure and timing, the
 app owns words and data.** A field does not know what "optional" says; the
@@ -26,9 +27,8 @@ The barrel names every component, so importing it compiles them all and
 starts Svelte's client runtime. A plain module of the app, one that runs
 where no DOM exists (a rune module under `bun test`, a worker), imports
 the logic alone through a subpath instead: `@xzsv/console/questions`,
-`@xzsv/console/words`, `@xzsv/console/issues`, `@xzsv/console/submit`,
-`@xzsv/console/choice`. None of these touches a component. UI files keep
-the barrel.
+`@xzsv/console/words`, `@xzsv/console/choice`, and the nine doors of the
+engine below. None of these touches a component. UI files keep the barrel.
 
 Above any page that renders a field, a select or a skeleton, give the kit
 its words once:
@@ -150,6 +150,67 @@ that arrive behind a question wait their turn. The first button (the
 reversible one) receives focus. What the dialog does on Escape, where its
 focus goes and how it is announced is the package's, with the package's
 tests.
+
+## The engine behind the pages
+
+Nine modules carry what the pages of a console do besides showing
+anything. None renders, none holds a word of the app, and none touches
+`window` while it is imported, so a test or a worker may load them.
+
+| Door                    | Gives                                             |
+| ----------------------- | ------------------------------------------------- |
+| `@xzsv/console/api`     | `ApiFailure`, `createApi`                         |
+| `@xzsv/console/session` | `createSession`                                   |
+| `@xzsv/console/text`    | `createText`, `createTheme`, `translate`          |
+| `@xzsv/console/editor`  | `createEditor`, `holdWhileDirty`, `createCatchUp` |
+| `@xzsv/console/loader`  | `createLoader`                                    |
+| `@xzsv/console/leaving` | `holdLeaving`, `leavingForm`                      |
+| `@xzsv/console/ui`      | `createUi`                                        |
+| `@xzsv/console/diff`    | `changes`                                         |
+| `@xzsv/console/time`    | `dateTime`                                        |
+
+What used to be a constant of the module is an argument of the app, and
+the app keeps the values it always used, so a token, a language or a theme
+that a browser already stores is still found:
+
+```ts
+const session = createSession<Meta>({
+	storageKey: 'pi27:admin:token',
+	base: apiUrl('/api/admin'),
+})
+const text = createText({ en, id }, {
+	localeKey: 'pi27:locale',
+	fallback: 'en',
+})
+const theme = createTheme({ key: 'pi27:theme' })
+```
+
+A session with a stored token asks `/meta` at start, and a 401 from any
+call closes its gate and forgets the token. `ApiFailure` is one class:
+take it through this door only, since an error of another copy answers
+`instanceof` with false.
+
+The editor's one worded call is handed back to the app. It takes the voice
+of the app's parts:
+
+```ts
+type Voice = {
+	readonly t: (key: string, vars?: Vars) => string
+	readonly dialogs: Confirm
+	readonly toaster: Toaster
+	/** The language the reader chose, as `en` or `id`. */
+	readonly locale: () => string
+	/** Says why a write the daemon refused did not go through; the words are the app's. */
+	readonly refused: (error: unknown) => void
+}
+```
+
+`remove()` tells a refusal through `refused`, and how it is said stays the
+app's. The editor is a form for the field engine too, so a page hands it
+to `provideForm(editor)`: it tells its fields its `issues`, whether it was
+`submitted`, and `refusals`, the count of refusals that landed with
+reasons. That count moves the focus to the first refused control once per
+refusal, and at no other time.
 
 ## Notice, Skeleton, Button
 
