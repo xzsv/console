@@ -94,3 +94,14 @@ export type DialogsProps = {
 	/** Held while a question waits: a toast must not cover it. */
 	toaster: Toaster
 }
+
+/** The gate takes nothing: the session, the words, the lane and the program are the parts given above it. */
+export type GateProps = Record<string, never>
+
+/** The page for an address the console does not have takes nothing. */
+export type NotFoundProps = Record<string, never>
+
+export type ShellProps = {
+	/** The page, rendered in the shell's `<main>` once the gate is open. */
+	children: Snippet
+}

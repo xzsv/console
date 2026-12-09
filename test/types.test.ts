@@ -70,6 +70,71 @@ const GEN = `<script lang="ts">
 <SelectField id="e" label="E" name={['e']} choices={[{ value: 'fox', label: 'Fox' }]} none={null} bind:value={guide} />
 `
 
+// The chrome is read through its own door. An app gives the parts once, with a `Meta` of its own
+// that says more than the chrome reads, and reads them back at either width.
+const FRAME_PARTS = `import type { Parts } from '@xzsv/console/parts'
+import { createSession } from '@xzsv/console/session'
+import { createText, createTheme } from '@xzsv/console/text'
+import { createUi } from '@xzsv/console/ui'
+import { createConfirm } from '@xzsv/dialog'
+import { createToasts } from '@xzsv/notify'
+import { createVersions } from '@xzsv/versions'
+
+export type Meta = { lane: string; version: string; build: null; places: string[] }
+
+export const parts: Parts<Meta, 'en'> = {
+	router: { route: { pathname: '/admin/' } },
+	text: createText({ en: { 'nav.home': 'Home' } }, { localeKey: 'console:locale', fallback: 'en' }),
+	session: createSession<Meta>({ storageKey: 'console:token', base: '/api/admin' }),
+	dialogs: createConfirm(),
+	toaster: createToasts(),
+	ui: createUi(),
+	theme: createTheme({ key: 'console:theme' }),
+	versions: createVersions(),
+	lane: 'dev',
+	base: '/admin',
+	brand: { name: 'TEST', eyebrow: 'console' },
+	program: 'pi27',
+	languages: ['en'],
+	sections: [{ key: 'nav.home', to: '/' }],
+}
+`
+
+const FRAME = `<script lang="ts">
+	import { Button } from '@xzsv/console'
+	import { provideParts, useParts } from '@xzsv/console/parts'
+	import { Gate, NotFound, Shell } from '@xzsv/console/shell'
+	import { type Meta, parts } from './parts'
+
+	provideParts(parts)
+	const narrow = useParts<Meta, 'en'>()
+</script>
+
+<Shell>
+	<Gate />
+	<NotFound />
+	<Button onclick={() => narrow.session.meta?.places.length}>Places</Button>
+</Shell>
+`
+
+// The six wrong calls sit on lines 6 to 9 and 12 to 13: a bar with no home, a lane that does
+// not exist, a brand that is not one, a language the texts do not speak, a shell with no page,
+// and a prop the gate never takes.
+const FRAME_BAD = `<script lang="ts">
+	import { provideParts, type Parts } from '@xzsv/console/parts'
+	import { Gate, Shell } from '@xzsv/console/shell'
+	import { type Meta, parts } from './parts'
+
+	provideParts({ ...parts, sections: [] })
+	provideParts({ ...parts, lane: 'staging' })
+	provideParts({ ...parts, brand: 'TEST' })
+	provideParts({ ...parts, languages: ['nl'] } satisfies Parts<Meta, 'en'>)
+</script>
+
+<Shell />
+<Gate bogus />
+`
+
 const TSCONFIG = JSON.stringify(
 	{
 		compilerOptions: {
@@ -126,7 +191,7 @@ describe('the .d.ts files of the components', () => {
 				symlinkSync(join(kit, 'node_modules', name), join(dir, 'node_modules', name), 'dir')
 			}
 			// An app names the kit's companions in its own package.json, so the scratch has them too.
-			for (const name of ['dialog', 'notify']) {
+			for (const name of ['dialog', 'notify', 'versions']) {
 				symlinkSync(join(kit, 'node_modules', '@xzsv', name), join(dir, 'node_modules', '@xzsv', name), 'dir')
 			}
 			symlinkSync(kit, join(dir, 'node_modules', '@xzsv', 'console'), 'dir')
@@ -134,6 +199,9 @@ describe('the .d.ts files of the components', () => {
 			writeFileSync(join(dir, 'Good.svelte'), GOOD)
 			writeFileSync(join(dir, 'Bad.svelte'), BAD)
 			writeFileSync(join(dir, 'Gen.svelte'), GEN)
+			writeFileSync(join(dir, 'parts.ts'), FRAME_PARTS)
+			writeFileSync(join(dir, 'Frame.svelte'), FRAME)
+			writeFileSync(join(dir, 'FrameBad.svelte'), FRAME_BAD)
 
 			const found = findings(dir)
 
@@ -158,6 +226,23 @@ describe('the .d.ts files of the components', () => {
 			expect(gen.some((one) => one.message.includes(`Type 'string' is not assignable to type '1'`))).toBe(true)
 			expect(gen.some((one) => one.message.includes(`does not exist in type 'SelectFieldProps<string>'`))).toBe(true)
 			expect(gen.some((one) => one.message.includes(`does not exist in type 'SelectFieldProps<number>'`))).toBe(true)
+
+			// The chrome through its own door: a page that gives and reads the parts passes clean.
+			expect(found.filter((one) => one.file === 'Frame.svelte' || one.file === 'parts.ts')).toEqual([])
+
+			const frame = found.filter((one) => one.file === 'FrameBad.svelte')
+			expect(frame.map((one) => one.line).sort((a, b) => a - b)).toEqual([6, 7, 8, 9, 12, 13])
+			// The bar keeps a home, come what may: an empty list of sections is refused by the type.
+			expect(frame.some((one) => one.message.includes(`Type '[]' is not assignable to type 'readonly [Section, ...Section[]]'`)))
+				.toBe(true)
+			expect(frame.some((one) => one.message.includes(`'"staging"' is not assignable to type 'Lane'`))).toBe(true)
+			expect(frame.some((one) => one.message.includes(`is not assignable to type 'Brand'`))).toBe(true)
+			expect(frame.some((one) => one.message.includes(`'ShellProps'`))).toBe(true)
+			// The gate takes nothing, so anything given to it is refused.
+			expect(frame.some((one) => one.message.includes(`Type 'true' is not assignable to type 'never'`))).toBe(true)
+			// A language the texts do not speak is refused, so the bar cannot offer one the words
+			// lack. The pin is what holds it: a bare call infers its own L and 'nl' slips through.
+			expect(frame.some((one) => one.message.includes(`'"nl"' is not assignable to type '"en"'`))).toBe(true)
 		} finally {
 			rmSync(dir, { recursive: true, force: true })
 		}

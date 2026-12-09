@@ -5,8 +5,10 @@ import { compile, compileModule } from 'svelte/compiler'
 
 /**
  * Bun runtime plugin for testing Svelte packages without a bundler:
- * - `.svelte` files are compiled client-side (TS in <script> stripped first)
- * - `.svelte.ts` modules are compiled so runes ($state etc.) work
+ * - `.svelte` files are compiled client-side, TypeScript and all: the compiler reads a `lang="ts"`
+ *   script itself, as the build does. A transpiler first would not be the same: it drops a bare
+ *   `void x`, which is how an effect says it follows `x` without reading it.
+ * - `.svelte.ts` modules are compiled so runes ($state etc.) work (their types stripped first)
  * - `.css.ts` vanilla-extract modules are stubbed (no CSS emission in tests);
  *   `.css` imports resolve to their `.css.ts` source
  *
@@ -15,16 +17,6 @@ import { compile, compileModule } from 'svelte/compiler'
  */
 
 const transpiler = new Bun.Transpiler({ loader: 'ts' })
-
-function stripScriptTypes(source: string): string {
-	return source.replace(
-		/<script([^>]*)>([\s\S]*?)<\/script>/g,
-		(match, attrs: string, body: string) => {
-			if (!/lang=["']ts["']/.test(attrs)) return match
-			return `<script${attrs.replace(/\s*lang=["']ts["']/, '')}>${transpiler.transformSync(body)}</script>`
-		},
-	)
-}
 
 export function registerSvelteTestPlugin(): void {
 	Bun.plugin({
@@ -60,7 +52,7 @@ export function registerSvelteTestPlugin(): void {
 
 			build.onLoad({ filter: /\.svelte$/ }, async (args) => {
 				const raw = await Bun.file(args.path).text()
-				const result = compile(stripScriptTypes(raw), {
+				const result = compile(raw, {
 					filename: args.path,
 					generate: 'client',
 				})

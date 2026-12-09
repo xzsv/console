@@ -1,10 +1,11 @@
 # @xzsv/console
 
 The console kit of the suite: the pieces every console shares, moved out of
-the app that grew them first. Nine components (Button, Field with its
-TextField, NumberField and SelectField, Filter, Dialogs, Notice, Skeleton),
-the four questions a console asks, the three words the kit itself shows, and
-the engine behind the pages (the calls, the session, the texts, the editor),
+the app that grew them first. Twelve components (Button, Field with its
+TextField, NumberField and SelectField, Filter, Dialogs, Notice, Skeleton,
+and the chrome around every page: Gate, Shell and NotFound), the four
+questions a console asks, the three words the kit itself shows, and the
+engine behind the pages (the calls, the session, the texts, the editor),
 which holds no word of the app.
 
 The boundary this package defends: **the kit owns structure and timing, the
@@ -23,12 +24,15 @@ instance of Svelte: add `'svelte'` and `'@xzsv/console'` to
 `resolve.dedupe` in the Vite config, the way the other `@xzsv` packages
 ask for.
 
-The barrel names every component, so importing it compiles them all and
-starts Svelte's client runtime. A plain module of the app, one that runs
-where no DOM exists (a rune module under `bun test`, a worker), imports
-the logic alone through a subpath instead: `@xzsv/console/questions`,
-`@xzsv/console/words`, `@xzsv/console/choice`, and the nine doors of the
-engine below. None of these touches a component. UI files keep the barrel.
+The barrel names the nine components of a page, so importing it compiles
+them all and starts Svelte's client runtime. The three of the chrome wait
+behind their own door, `@xzsv/console/shell`, since an app that draws its
+pages on this kit may keep a frame of its own. A plain module of the app,
+one that runs where no DOM exists (a rune module under `bun test`, a
+worker), imports the logic alone through a subpath instead:
+`@xzsv/console/questions`, `@xzsv/console/words`, `@xzsv/console/choice`,
+`@xzsv/console/parts`, and the other nine doors of the engine below. None of these
+touches a component. UI files keep the barrel.
 
 Above any page that renders a field, a select or a skeleton, give the kit
 its words once:
@@ -154,8 +158,9 @@ tests.
 ## The engine behind the pages
 
 Nine modules carry what the pages of a console do besides showing
-anything. None renders, none holds a word of the app, and none touches
-`window` while it is imported, so a test or a worker may load them.
+anything, and a tenth hands the engine, with what the app says of itself,
+down to the pages. None renders, none holds a word of the app, and none
+touches `window` while it is imported, so a test or a worker may load them.
 
 | Door                    | Gives                                             |
 | ----------------------- | ------------------------------------------------- |
@@ -168,6 +173,7 @@ anything. None renders, none holds a word of the app, and none touches
 | `@xzsv/console/ui`      | `createUi`                                        |
 | `@xzsv/console/diff`    | `changes`                                         |
 | `@xzsv/console/time`    | `dateTime`                                        |
+| `@xzsv/console/parts`   | `provideParts`, `useParts` and the types they carry |
 
 What used to be a constant of the module is an argument of the app, and
 the app keeps the values it always used, so a token, a language or a theme
@@ -212,6 +218,113 @@ to `provideForm(editor)`: it tells its fields its `issues`, whether it was
 reasons. That count moves the focus to the first refused control once per
 refusal, and at no other time.
 
+## The chrome of a console
+
+`Shell` is the frame around every page: the bar that says which lane and
+which build this is and which section you are in, the language and the
+theme, the way out, and the one dialog and the one toast region of the
+console. `Gate` is the door in front of it, and `NotFound` the page for an
+address the console does not have. The three come through their own door:
+
+```svelte
+<script lang='ts'>
+	import { NotFound, Shell } from '@xzsv/console/shell'
+	import { provide } from './core/context.svelte.ts'
+
+	const sections = [
+		{ key: 'nav.roster', to: '/roster' },
+		{ key: 'nav.bank', to: '/bank' },
+	] as const
+
+	provide(parts, router, {
+		lane: LANE,
+		base: '/admin',
+		brand: { name: 'PBI', eyebrow: 'console' },
+		program: 'pi27',
+		languages: SUPPORTED_LOCALES,
+		sections,
+	})
+</script>
+
+<Shell>
+	<h1>The page</h1>
+</Shell>
+```
+
+The app mounts two of the three: `Shell` as the layout of its router, and
+`NotFound` on the router's catch-all route (`'*rest': NotFound` in pi27 and
+ap27). `Gate` is never mounted by hand: the shell draws it while the session's
+gate is shut, and the page only once the gate is open.
+
+Everything the chrome shows it reads from the parts, which the app gives
+once above it. pi27 and ap27 give them through a small facade of their own
+(`provide` above); an app that has none calls the kit itself:
+
+```ts
+import { provideParts } from '@xzsv/console/parts'
+
+provideParts({
+	text, session, dialogs, toaster, ui, theme, versions,
+	router,
+	lane: 'dev',
+	base: '/admin',
+	brand: { name: 'PBI', eyebrow: 'console' },
+	program: 'pi27',
+	languages: ['en', 'id'],
+	sections: [
+		{ key: 'nav.roster', to: '/roster' },
+		{ key: 'nav.bank', to: '/bank' },
+	],
+})
+```
+
+The first seven are the engine above, as the app made it (`versions` is
+`@xzsv/versions`, made with the page's own build id: so the shell learns that
+the daemon serves another build). The rest say which console this is:
+
+| Part        | Is                                                                                                                                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `router`    | anything with `route.pathname`, the address bar with its base (`/admin/roster`)                                                                                                                                                                               |
+| `lane`      | `dev`, `preview` or `prod`: the lane this build talks to, named before the daemon has answered                                                                                                                                                                |
+| `base`      | where the console lives on the daemon (`/admin`). Slashes at either end are dropped when the parts are given; none at all means the daemon's root                                                                                                             |
+| `brand`     | `name`, the word in the bar, and the `eyebrow` above it                                                                                                                                                                                                       |
+| `program`   | the CLI whose command makes a token: the gate, switched off for want of one, says `pi27 token --lane dev`                                                                                                                                                     |
+| `languages` | the languages the bar offers, each a button named by its code in capitals (`EN`, `ID`). None, and the bar has no such group. An app that names its language type when it types its parts (`Parts<Meta, Locale, ...>`) cannot offer one its texts do not speak |
+| `sections`  | the bar, in its order: the key of a name in the app's words and the address without the base. The list cannot be empty, and the first is home                                                                                                                 |
+
+A section owns its own address and everything under it, and one rule serves
+both the mark on the bar (`aria-current='page'`) and the name above the
+page, so the two never disagree. An address no section owns is named after
+the first and marked nowhere, and only sharing letters with a section does not
+count (`/banker` beside `/bank`); the brand's link leads to the first, and so
+does the lost page's way back. The brand's link is marked on home and nowhere
+else.
+
+The kit depends on no router. The bar draws plain anchors, `href={base + to}`
+with `data-preload`, and reads the address from the parts, so a router that
+answers clicks on the anchors of its own origin (the suite's does) carries
+them; one that does not still gets a page.
+
+The gate has one look and six states: it waits while the daemon is asked,
+asks for a token, says why one was refused and asks again, offers Retry and
+no form when the daemon does not answer, names the command to run when the
+lane has no token, and opens once the daemon has answered. Signing out is
+the session's own `leave()`. A page that has a tree asks for it
+(`ui.showTree(id)`); narrower than a desk the shell gives the page a toggle,
+opens the tree as a drawer with the focus in it, and returns the focus when
+the drawer is closed. The shell asks the daemon which build it serves when
+the page opens and whenever the tab comes back; when the daemon serves
+another build than the page came from, one toast says so, stays until it is
+dismissed, and offers the reload.
+
+The words stay in the app's tables, read at show time: `gate.*`, the
+`shell.*` keys the chrome names (`shell.main`, `shell.skip`, `shell.signout`,
+`shell.about`, `shell.built`, `shell.stale`, `shell.reload`, the tree's two,
+and the three of the language and the theme), `toast.region`, `toast.close`,
+`toast.actions`, `toast.live`, `nav.*` (one for each section),
+`common.retry`, and `notFound.title`, `notFound.body` (with `{path}`) and
+`notFound.back`.
+
 ## Notice, Skeleton, Button
 
 `Notice` says why there is nothing here and offers a way out; it claims to
@@ -239,6 +352,17 @@ tokens (`--xz-dialog-line`, `-radius`, `-surface`, `-ink`, `-shadow`,
 `-title-font`, `-body-ink`) with the app's properties. The padding, the
 sizes and the backdrop are the dialog's own.
 
+The chrome reads the same properties as the rest, and two more:
+`--warning` and `--success`, for the colour of the lane's dot (a warning
+colour for `dev` and `preview`, a success colour for `prod`; the shell
+chooses it by `data-lane`). On a bar narrower than a desk the row of
+sections can be cut off at its end; a fade says so where the browser has a
+scroll timeline. Its two registered properties and its two keyframes are the
+shell's own style, so the app's stylesheet holds nothing for it.
+The shell changes its own layout at 1024 pixels (the bar becomes a row),
+then under 640 (the lane and the version leave the bar for a button that
+opens them below it), 560 and 360; a page's own layout is its own.
+
 ## What the browser needs
 
 A modal `<dialog>` for the questions, focus for the dialog's first button,
@@ -246,12 +370,20 @@ and `prefers-reduced-motion` for the skeleton and the dialog. Everything
 else is plain HTML the browser has had for years: labels tied to controls,
 `aria-pressed` chips, lists of reasons.
 
+The chrome stands in the viewport's `100dvh`, with no fallback, and mixes
+the colour of the marked section with `color-mix()`. The fade at the end of
+the row of sections is asked for under `@supports (animation-timeline:
+scroll())`; where the browser has none, the row simply scrolls and the
+cut-off section is the cue.
+
 ## Out of scope
 
 The app's own words and texts (the kit holds three, given through a
 context), toasts (`@xzsv/notify`) and their failure wording, the dialog
-engine (`@xzsv/dialog`), the field engine (`@xzsv/field`), layout and
-tables, and anything that knows which console it is in.
+engine (`@xzsv/dialog`), the field engine (`@xzsv/field`), the pages
+themselves with their layout and tables, and anything that knows which
+console it is in: the chrome is told its lane, its base, its brand, its
+program, its languages and its sections, and holds none of them.
 
 ## Source-shipping
 
@@ -278,6 +410,16 @@ bun run test
 `bun run test` also proves the `.d.ts` files: it type-checks a scratch app
 with svelte-check-native, where a right page passes clean, a wrong page
 fails on each wrong call, and the generic select pins its type per call.
+The chrome is proven behind its door with its own parts (`test/Shell.test.ts`):
+the six states of the gate, the bar and its mark (which address belongs to
+which section, on a base or at the daemon's root), its languages, the skip
+link, the lost page, the stale toast said once, the tree's drawer and its
+Escape, and the section the bar brings into view.
+
+`test/svelte-plugin.ts` hands a component's TypeScript to the compiler as it
+is, the way a build does. A transpiler went first once, and it dropped a bare
+`void x`: in tests the bar's effect had nothing to follow, so it never
+scrolled, while a browser scrolled it all along.
 
 ## What a real browser showed
 
