@@ -441,3 +441,28 @@ dialog's own look, for a page that names no token of the console, was put on
 a page of its own with its old styles and with its new ones: no pixel differs
 by three levels, and only the edges of the body's words differ by one or two
 (its dimming is a colour now, not an opacity).
+
+On 9 December 2026 the chrome followed: Gate, Shell and NotFound are the
+kit's, and each app was looked at in a real browser on two lanes, built from
+the commit before and the commit after (pi27 in 31 states, ap27 in 28): the
+gate asking, refusing, offline and closed for want of a token, home wide,
+every section, the tree page, the skip link, a lost page, Indonesian and
+light, a tablet, two phones, a stale tab and signing out. Wherever the two
+lanes hold the same facts, the page is the same element for element and the
+registered properties and the keyframes the same list. Two states differ as
+meant: the System page, by its build line, and an address no section owns
+(under `/admin/banker` the bar of pi27 marked "Question bank" while naming
+Roster; a section owns its address and what is under it, so both say Roster
+now). Three differences are in the markup alone: the bar's anchors are
+plain, so their attributes stand in another order and have no empty markers;
+the one space between the two language buttons is gone (the group is a flex
+row, and no pixel of it moved); and the rule of `.lost` is in the stylesheet
+from the first page, since NotFound is imported with the shell. Pixels are
+the same wherever the lanes hold the same data and the state stands still;
+what differs lies in the tables the lanes seeded at different hours, in the
+build's line, and in states that differ between two runs of one build (a
+transition caught mid-flight, the shimmer of a skeleton). On a phone the bar
+brings its marked section into view as before; the nine walks of the gate
+pass on each lane; and the 27 pages of pi27, walked again, are the same but
+for that one space, and the same pixels outside the ids and times of their
+tables.
