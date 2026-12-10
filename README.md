@@ -468,5 +468,7 @@ transition caught mid-flight, the shimmer of a skeleton). On a phone the bar
 brings its marked section into view as before, to the same four scroll
 offsets on the lane before and on the lane after; the nine walks of the gate
 pass on each lane after; and the 27 pages of pi27, walked again, are the
-same but for that one space, and the same pixels outside the ids and times
-of their tables.
+same but for that one space. Of them 23 have the same pixels too; on the
+other four (home, roster and the two audit pages) the times and ids the
+lanes wrote at different hours differ, and the later lane's two-digit day
+moves the columns beside them by less than a pixel.
