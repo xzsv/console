@@ -449,12 +449,15 @@ gate asking, refusing, offline and closed for want of a token, home wide,
 every section, the tree page, the skip link, a lost page, Indonesian and
 light, a tablet, two phones, a stale tab and signing out. Wherever the two
 lanes hold the same facts, the page is the same element for element and the
-registered properties and the keyframes the same list. Two states differ as
-meant: the System page, by its build line, and an address no section owns
-(under `/admin/banker` the bar of pi27 marked "Question bank" while naming
-Roster; a section owns its address and what is under it, so both say Roster
-now). Three differences are in the markup alone: the bar's anchors are
-plain, so their attributes stand in another order and have no empty markers;
+registered properties and the keyframes the same list. Of pi27 two states
+differ as meant: the System page, by its build line, and an address no
+section owns (under `/admin/banker` the bar marked "Question bank" while
+naming Roster; a section owns its address and what is under it, so the bar
+marks nothing there now, and the heading still says Roster). Of ap27 one
+does, an address of the same kind (`/admin/animalsx`); its System page keeps
+every element and differs in the pixels of its build line alone. Three
+differences are in the markup alone: the bar's anchors are plain, so their
+attributes stand in another order and have no empty markers;
 the one space between the two language buttons is gone (the group is a flex
 row, and no pixel of it moved); and the rule of `.lost` is in the stylesheet
 from the first page, since NotFound is imported with the shell. Pixels are
@@ -462,7 +465,8 @@ the same wherever the lanes hold the same data and the state stands still;
 what differs lies in the tables the lanes seeded at different hours, in the
 build's line, and in states that differ between two runs of one build (a
 transition caught mid-flight, the shimmer of a skeleton). On a phone the bar
-brings its marked section into view as before; the nine walks of the gate
-pass on each lane; and the 27 pages of pi27, walked again, are the same but
-for that one space, and the same pixels outside the ids and times of their
-tables.
+brings its marked section into view as before, to the same four scroll
+offsets on the lane before and on the lane after; the nine walks of the gate
+pass on each lane after; and the 27 pages of pi27, walked again, are the
+same but for that one space, and the same pixels outside the ids and times
+of their tables.
