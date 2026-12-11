@@ -6,7 +6,7 @@
 	import type { FieldProps } from './props.ts'
 	import { useWords } from './words.svelte.ts'
 
-	let { id, label, name, issues, hint, optional = false, children }:
+	let { id, label, name, issues, hint, optional = false, children: content }:
 		FieldProps = $props()
 
 	const words = useWords()
@@ -22,7 +22,7 @@
 	class='field console-field'
 >
 	{#snippet children(field)}
-		{@render children(field)}
+		{@render content(field)}
 	{/snippet}
 </SuiteField>
 
